@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Real-time multi-object tracking with YOLOv8 and ByteTrack, running fully on-device in the phone browser." />
+  <title>On-Device Object Tracker · YOLOv8 + ByteTrack</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.webgpu.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>On-Device Object Tracker</h1>
+        <p>YOLOv8n · ByteTrack · ONNX Runtime Web — nothing leaves your phone</p>
+      </div>
+    </div>
+    <a class="gh" href="https://github.com/amitkuma-1234/ondevice-object-tracker" target="_blank" rel="noopener">GitHub</a>
+  </header>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+      <canvas id="view" width="1280" height="720"></canvas>
+      <video id="video" playsinline muted autoplay></video>
+
+      <div class="splash" id="splash">
+        <h2>Track anything, live, on your phone</h2>
+        <p>Detection and tracking run in your browser with WebGPU / WebAssembly. No video is uploaded.</p>
+        <div class="row">
+          <button class="btn primary" id="btnCamera">Start camera</button>
+          <label class="btn" for="fileInput">Use a video file</label>
+          <input type="file" id="fileInput" accept="video/*" hidden />
+        </div>
+        <div class="progress" id="progress" hidden><div id="progressBar"></div><span id="progressText">Loading model…</span></div>
+      </div>
+      <div class="hint" id="hint" hidden>Drag on the video to draw a counting line</div>
+    </section>
+
+    <aside class="panel">
+      <div class="stats">
+        <div class="stat"><span id="sFps">–</span><label>FPS</label></div>
+        <div class="stat"><span id="sMs">–</span><label>Inference ms</label></div>
+        <div class="stat"><span id="sActive">0</span><label>Active tracks</label></div>
+        <div class="stat"><span id="sUnique">0</span><label>Unique IDs</label></div>
+      </div>
+      <div class="backend">Backend: <b id="sBackend">–</b> · Input 320×320</div>
+
+      <div class="controls">
+        <button class="btn" id="btnFlip" disabled title="Switch front / back camera">⟲ Flip camera</button>
+        <button class="btn" id="btnPause" disabled>❚❚ Pause</button>
+        <button class="btn" id="btnLine" disabled>✎ Draw count line</button>
+        <button class="btn" id="btnClearLine" disabled>✕ Clear line</button>
+        <button class="btn" id="btnShot" disabled>⤓ Screenshot</button>
+        <label class="toggle"><input type="checkbox" id="chkTrails" checked /> Motion trails</label>
+      </div>
+
+      <label class="field">Objects
+        <select id="selGroup">
+          <option value="all">All 80 COCO classes</option>
+          <option value="people">People</option>
+          <option value="vehicles">Vehicles</option>
+          <option value="animals">Animals</option>
+        </select>
+      </label>
+      <label class="field">Track confidence <b id="confVal">0.50</b>
+        <input type="range" id="rngConf" min="0.2" max="0.9" step="0.05" value="0.5" />
+      </label>
+
+      <h3>Line counts</h3>
+      <table class="counts"><thead><tr><th>Class</th><th>In</th><th>Out</th></tr></thead><tbody id="countBody"><tr><td colspan="3" class="muted">Draw a line to start counting</td></tr></tbody></table>
+      <h3>Events</h3>
+      <ul class="events" id="events"></ul>
+    </aside>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
